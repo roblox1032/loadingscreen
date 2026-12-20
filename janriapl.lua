@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
+local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -16,6 +17,33 @@ local playerGui = player:WaitForChild("PlayerGui")
 -- SETTINGS
 local DURATION = 60
 local running = true
+
+-- MUTE GAME SOUNDS
+local originalVolumes = {}
+
+local function muteSound(sound)
+    if sound:IsA("Sound") and sound.Name ~= "ChillLoadingMusic" then
+        if originalVolumes[sound] == nil then
+            originalVolumes[sound] = sound.Volume
+        end
+        sound.Volume = 0
+    end
+end
+
+for _, sound in ipairs(game:GetDescendants()) do
+    muteSound(sound)
+end
+
+local soundConnection = game.DescendantAdded:Connect(muteSound)
+
+-- CHILL MUSIC
+local chillMusic = Instance.new("Sound")
+chillMusic.Name = "ChillLoadingMusic"
+chillMusic.SoundId = "rbxassetid://9043887091"
+chillMusic.Volume = 0.25
+chillMusic.Looped = true
+chillMusic.Parent = SoundService
+chillMusic:Play()
 
 -- COLORS
 local GOLD = Color3.fromRGB(255, 205, 55)
@@ -355,35 +383,38 @@ percentage.Text = "100%"
 bar.Size = UDim2.fromScale(1, 1)
 status.Text = "LOADING COMPLETE!"
 subtitle.Text = "SCRIPT LOADING COMPLETE!"
-tip.Text = "YOU HAVE BEEN SCAMMED 😂!"
-tip.Size = UDim2.fromScale(1.2, 0.15)
-tip.Position = UDim2.fromScale(-0.1, 0.84)
-tip.TextScaled = true
-tip.Font = Enum.Font.Arcade
-tip.TextColor3 = GOLD
 
--- LAUGHING CAT ANIMATION
-status.Text = ""
+-- HIDE STATUS TO MAKE ROOM
+status.Visible = false
 
+-- LAUGHING CAT
 local cat = Instance.new("TextLabel")
 cat.Name = "LaughingCat"
-cat.Size = UDim2.fromScale(0.2, 0.18)
-cat.Position = UDim2.fromScale(0.4, 0.66)
+cat.Size = UDim2.fromScale(0.22, 0.16)
+cat.Position = UDim2.fromScale(0.39, 0.70)
 cat.BackgroundTransparency = 1
 cat.Text = "😹"
 cat.TextScaled = true
-cat.Font = Enum.Font.GothamBold
 cat.Parent = panel
 
--- ANIMATE CAT
+-- SCAM MESSAGE
+tip.Text = "YOU HAVE BEEN SCAMMED 😂!"
+tip.Size = UDim2.fromScale(0.90, 0.12)
+tip.Position = UDim2.fromScale(0.05, 0.86)
+tip.TextScaled = true
+tip.TextWrapped = true
+tip.Font = Enum.Font.Arcade
+tip.TextColor3 = GOLD
+
+-- CAT ANIMATION
 task.spawn(function()
     while running do
         local up = TweenService:Create(
             cat,
             TweenInfo.new(0.35, Enum.EasingStyle.Sine),
             {
-                Position = UDim2.fromScale(0.4, 0.62),
-                Rotation = 15
+                Position = UDim2.fromScale(0.39, 0.67),
+                Rotation = 12
             }
         )
 
@@ -396,8 +427,8 @@ task.spawn(function()
             cat,
             TweenInfo.new(0.35, Enum.EasingStyle.Sine),
             {
-                Position = UDim2.fromScale(0.4, 0.66),
-                Rotation = -15
+                Position = UDim2.fromScale(0.39, 0.70),
+                Rotation = -12
             }
         )
 
@@ -411,6 +442,19 @@ task.wait(15)
 
 -- FADE OUT
 running = false
+
+-- STOP CHILL MUSIC
+chillMusic:Stop()
+chillMusic:Destroy()
+
+-- RESTORE ORIGINAL GAME SOUND
+soundConnection:Disconnect()
+
+for sound, volume in pairs(originalVolumes) do
+    if sound and sound.Parent then
+        sound.Volume = volume
+    end
+end
 
 for _, object in ipairs(gui:GetDescendants()) do
 if object:IsA("Frame") then
