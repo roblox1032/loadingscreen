@@ -18,46 +18,44 @@ local playerGui = player:WaitForChild("PlayerGui")
 local DURATION = 60
 local running = true
 
--- STRONG GAME SOUND MUTE
-local originalVolumes = {}
+-- GAME AUDIO MUTE SYSTEM
+local originalGroups = {}
+
+local muteGroup = Instance.new("SoundGroup")
+muteGroup.Name = "LoadingMuteGroup"
+muteGroup.Volume = 0
+muteGroup.Parent = SoundService
+
+local musicGroup = Instance.new("SoundGroup")
+musicGroup.Name = "LoadingMusicGroup"
+musicGroup.Volume = 1
+musicGroup.Parent = SoundService
 
 local function muteSound(sound)
-    if sound:IsA("Sound") and sound.Name ~= "ChillLoadingMusic" then
+    if sound:IsA("Sound")
+    and sound.Name ~= "ChillLoadingMusic"
+    and sound.Name ~= "MockingLaugh" then
 
-        if originalVolumes[sound] == nil then
-            originalVolumes[sound] = sound.Volume
+        if originalGroups[sound] == nil then
+            originalGroups[sound] = sound.SoundGroup
         end
 
-        sound.Volume = 0
+        sound.SoundGroup = muteGroup
     end
 end
 
--- Mute existing sounds
 for _, sound in ipairs(game:GetDescendants()) do
     muteSound(sound)
 end
 
--- Mute newly created sounds
-local soundConnection = game.DescendantAdded:Connect(function(sound)
-    muteSound(sound)
-end)
-
--- Keep checking for sounds whose volume gets changed
-task.spawn(function()
-    while running do
-        for _, sound in ipairs(game:GetDescendants()) do
-            muteSound(sound)
-        end
-
-        task.wait(0.2)
-    end
-end)
+local soundConnection = game.DescendantAdded:Connect(muteSound)
 
 -- CHILL MUSIC
 local chillMusic = Instance.new("Sound")
 chillMusic.Name = "ChillLoadingMusic"
 chillMusic.SoundId = "rbxassetid://9043887091"
 chillMusic.Volume = 0.25
+chillMusic.SoundGroup = musicGroup
 chillMusic.Looped = true
 chillMusic.Parent = SoundService
 chillMusic:Play()
@@ -396,6 +394,21 @@ task.wait(0.05)
 end
 
 -- COMPLETED
+
+-- STOP CHILL MUSIC
+chillMusic:Stop()
+chillMusic:Destroy()
+
+-- MOCKING LAUGH
+local laughSound = Instance.new("Sound")
+laughSound.Name = "MockingLaugh"
+laughSound.SoundId = "rbxassetid://82170014932378"
+laughSound.Volume = 1
+laughSound.Looped = false
+laughSound.SoundGroup = musicGroup
+laughSound.Parent = SoundService
+laughSound:Play()
+
 percentage.Text = "100%"
 bar.Size = UDim2.fromScale(1, 1)
 status.Text = "LOADING COMPLETE!"
@@ -464,14 +477,23 @@ running = false
 chillMusic:Stop()
 chillMusic:Destroy()
 
--- RESTORE ORIGINAL GAME SOUND
+-- RESTORE GAME AUDIO
+running = false
+
+if laughSound then
+    laughSound:Stop()
+    laughSound:Destroy()
+end
 soundConnection:Disconnect()
 
-for sound, volume in pairs(originalVolumes) do
+for sound, oldGroup in pairs(originalGroups) do
     if sound and sound.Parent then
-        sound.Volume = volume
+        sound.SoundGroup = oldGroup
     end
 end
+
+muteGroup:Destroy()
+musicGroup:Destroy()
 
 for _, object in ipairs(gui:GetDescendants()) do
 if object:IsA("Frame") then
