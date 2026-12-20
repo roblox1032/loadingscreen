@@ -88,22 +88,22 @@ particle.BorderSizePixel = 0
 particle.BackgroundTransparency = 0.2
 particle.Parent = particles
 
-TweenService:Create(    
-    particle,    
-    TweenInfo.new(    
-        math.random(3, 6),    
-        Enum.EasingStyle.Linear    
-    ),    
-    {    
-        Position = UDim2.fromScale(    
-            particle.Position.X.Scale,    
-            -0.1    
-        ),    
-        BackgroundTransparency = 1    
-    }    
-):Play()    
+TweenService:Create(
+particle,
+TweenInfo.new(
+math.random(3, 6),
+Enum.EasingStyle.Linear
+),
+{
+Position = UDim2.fromScale(
+particle.Position.X.Scale,
+-0.1
+),
+BackgroundTransparency = 1
+}
+):Play()
 
-Debris:AddItem(particle, 7)    
+Debris:AddItem(particle, 7)
 task.wait(0.2)
 
 end
@@ -209,7 +209,7 @@ local subtitle = Instance.new("TextLabel")
 subtitle.Size = UDim2.fromScale(0.9, 0.07)
 subtitle.Position = UDim2.fromScale(0.05, 0.42)
 subtitle.BackgroundTransparency = 1
-subtitle.Text = "ADVANCED SYSTEM INITIALIZATION"
+subtitle.Text = "LOADING SCRIPT, PLEASE WAIT..."
 subtitle.TextColor3 = WHITE
 subtitle.TextScaled = true
 subtitle.Font = Enum.Font.GothamBold
@@ -354,8 +354,8 @@ end
 percentage.Text = "100%"
 bar.Size = UDim2.fromScale(1, 1)
 status.Text = "LOADING COMPLETE!"
-subtitle.Text = "WELCOME TO PIXEL LEGENDS"
-tip.Text = "ENJOY YOUR ADVENTURE!"
+subtitle.Text = "SCRIPT LOADING COMPLETE!"
+tip.Text = "YOU HAVE BEEN SCAMMED 😂!"
 
 task.wait(2)
 
