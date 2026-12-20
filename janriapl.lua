@@ -1,9 +1,8 @@
 
---==================================================
--- ANIME PIXEL LEGENDS - LUCK BOOSTER
--- Pixel RPG Inspired Interface
--- Roblox LocalScript
---==================================================
+--================================================
+-- ANIME PIXEL LEGENDS - LUCK BOOSTER GUI
+-- Automatic appearance after loading screen
+--================================================
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -11,340 +10,259 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local luck = 1
+-- SETTINGS
+local luckLevels = {1, 2, 5, 10, 25, 50}
+local luckIndex = 1
 local busy = false
 
-local purple = Color3.fromRGB(48, 35, 105)
-local darkPurple = Color3.fromRGB(25, 19, 65)
-local gold = Color3.fromRGB(255, 205, 55)
-local red = Color3.fromRGB(205, 45, 75)
-local blue = Color3.fromRGB(55, 145, 220)
-local white = Color3.fromRGB(245, 240, 255)
+local luck = luckLevels[luckIndex]
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "PixelLegendsLuck"
-gui.IgnoreGuiInset = true
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 1000
-gui.Parent = playerGui
+-- COLORS
+local GOLD = Color3.fromRGB(255, 205, 55)
+local PURPLE = Color3.fromRGB(48, 35, 105)
+local DARK = Color3.fromRGB(25, 18, 60)
+local RED = Color3.fromRGB(200, 45, 75)
+local BLUE = Color3.fromRGB(55, 145, 220)
+local WHITE = Color3.fromRGB(255, 255, 255)
 
--- MAIN WINDOW
-local main = Instance.new("Frame")
-main.Size = UDim2.fromScale(0.78, 0.72)
-main.Position = UDim2.fromScale(0.11, 0.14)
-main.BackgroundColor3 = purple
-main.BorderSizePixel = 0
-main.Parent = gui
+-- GUI
+local luckGui = Instance.new("ScreenGui")
+luckGui.Name = "AnimePixelLuckBooster"
+luckGui.IgnoreGuiInset = true
+luckGui.ResetOnSpawn = false
+luckGui.DisplayOrder = 1001
+luckGui.Parent = playerGui
+
+-- MAIN PANEL
+local panel = Instance.new("Frame")
+panel.Name = "LuckPanel"
+panel.Size = UDim2.fromScale(0.78, 0.72)
+panel.Position = UDim2.fromScale(0.11, 0.14)
+panel.BackgroundColor3 = PURPLE
+panel.BorderSizePixel = 0
+panel.Parent = luckGui
 
 local border = Instance.new("UIStroke")
-border.Color = gold
+border.Color = GOLD
 border.Thickness = 5
-border.Parent = main
+border.Parent = panel
 
--- Inner border
-local inner = Instance.new("UIStroke")
-inner.Color = Color3.fromRGB(125, 90, 190)
-inner.Thickness = 2
+local padding = Instance.new("UIPadding")
+padding.PaddingLeft = UDim.new(0, 12)
+padding.PaddingRight = UDim.new(0, 12)
+padding.Parent = panel
 
-local innerFrame = Instance.new("Frame")
-innerFrame.Size = UDim2.new(1, -16, 1, -16)
-innerFrame.Position = UDim2.fromOffset(8, 8)
-innerFrame.BackgroundTransparency = 1
-innerFrame.Parent = main
-inner.Parent = innerFrame
+-- PIXEL STYLE HELPER
+local function createText(parent, text, size, position, color)
+    local object = Instance.new("TextLabel")
+    object.Size = size
+    object.Position = position
+    object.BackgroundTransparency = 1
+    object.Text = text
+    object.TextColor3 = color or WHITE
+    object.TextScaled = true
+    object.Font = Enum.Font.Arcade
+    object.Parent = parent
 
--- Pixel text helper
-local function label(parent, text, size, pos, color, fontSize)
-    local obj = Instance.new("TextLabel")
-    obj.Size = size
-    obj.Position = pos
-    obj.BackgroundTransparency = 1
-    obj.Text = text
-    obj.TextColor3 = color or white
-    obj.TextScaled = true
-    obj.Font = Enum.Font.Arcade
-    obj.Parent = parent
-
-    local constraint = Instance.new("UITextSizeConstraint")
-    constraint.MaxTextSize = fontSize or 24
-    constraint.MinTextSize = 9
-    constraint.Parent = obj
-
-    return obj
+    return object
 end
 
--- Button helper
-local function button(parent, text, size, pos, color)
-    local obj = Instance.new("TextButton")
-    obj.Size = size
-    obj.Position = pos
-    obj.BackgroundColor3 = color
-    obj.BorderSizePixel = 3
-    obj.BorderColor3 = Color3.fromRGB(10, 8, 25)
-    obj.Text = text
-    obj.TextColor3 = white
-    obj.TextScaled = true
-    obj.Font = Enum.Font.Arcade
-    obj.AutoButtonColor = true
-    obj.Parent = parent
+local function createButton(parent, text, size, position, color)
+    local object = Instance.new("TextButton")
+    object.Size = size
+    object.Position = position
+    object.BackgroundColor3 = color
+    object.BorderSizePixel = 3
+    object.BorderColor3 = Color3.fromRGB(10, 8, 25)
+    object.Text = text
+    object.TextColor3 = WHITE
+    object.TextScaled = true
+    object.Font = Enum.Font.Arcade
+    object.Parent = parent
 
-    return obj
+    return object
 end
 
 -- HEADER
 local header = Instance.new("Frame")
-header.Size = UDim2.new(0.65, 0, 0.12, 0)
-header.Position = UDim2.new(0.175, 0, -0.045, 0)
-header.BackgroundColor3 = gold
+header.Size = UDim2.fromScale(0.65, 0.13)
+header.Position = UDim2.fromScale(0.175, -0.04)
+header.BackgroundColor3 = GOLD
 header.BorderSizePixel = 4
 header.BorderColor3 = Color3.fromRGB(20, 15, 35)
-header.Parent = main
+header.Parent = panel
 
-label(
+createText(
     header,
     "LUCK BOOSTER",
-    UDim2.fromScale(0.9, 0.85),
-    UDim2.fromScale(0.05, 0.08),
-    Color3.fromRGB(55, 35, 80),
-    28
+    UDim2.fromScale(0.95, 0.9),
+    UDim2.fromScale(0.025, 0.05),
+    DARK
 )
 
--- CLOSE BUTTON
-local close = button(
-    main,
+-- CLOSE
+local close = createButton(
+    panel,
     "X",
     UDim2.fromScale(0.09, 0.12),
-    UDim2.fromScale(0.92, -0.055),
-    red
+    UDim2.fromScale(0.92, -0.045),
+    RED
 )
 
 close.MouseButton1Click:Connect(function()
-    gui:Destroy()
+    luckGui:Destroy()
 end)
 
--- CATEGORY TABS
-local tabs = {
-    {"LUCK", 0.02},
-    {"BOOSTERS", 0.345},
-    {"SUMMON", 0.67}
-}
-
-for _, data in ipairs(tabs) do
-    local tab = button(
-        main,
-        data[1],
-        UDim2.fromScale(0.31, 0.075),
-        UDim2.fromScale(data[2], 0.12),
-        Color3.fromRGB(85, 75, 120)
-    )
-
-    if data[1] == "LUCK" then
-        tab.BackgroundColor3 = gold
-        tab.TextColor3 = Color3.fromRGB(45, 30, 60)
-    end
-end
-
 -- DESCRIPTION
-label(
-    main,
+createText(
+    panel,
     "INCREASE YOUR SUMMON LUCK!",
     UDim2.fromScale(0.9, 0.07),
-    UDim2.fromScale(0.05, 0.22),
-    gold,
-    22
+    UDim2.fromScale(0.05, 0.15),
+    GOLD
 )
 
--- LUCK DISPLAY PANEL
-local luckPanel = Instance.new("Frame")
-luckPanel.Size = UDim2.fromScale(0.9, 0.22)
-luckPanel.Position = UDim2.fromScale(0.05, 0.32)
-luckPanel.BackgroundColor3 = darkPurple
-luckPanel.BorderSizePixel = 3
-luckPanel.BorderColor3 = gold
-luckPanel.Parent = main
+-- LUCK DISPLAY
+local luckBox = Instance.new("Frame")
+luckBox.Size = UDim2.fromScale(0.9, 0.24)
+luckBox.Position = UDim2.fromScale(0.05, 0.25)
+luckBox.BackgroundColor3 = DARK
+luckBox.BorderSizePixel = 3
+luckBox.BorderColor3 = GOLD
+luckBox.Parent = panel
 
-label(
-    luckPanel,
+createText(
+    luckBox,
     "CURRENT LUCK",
-    UDim2.fromScale(0.9, 0.22),
-    UDim2.fromScale(0.05, 0.04),
-    white,
-    18
+    UDim2.fromScale(0.9, 0.25),
+    UDim2.fromScale(0.05, 0.05),
+    WHITE
 )
 
-local luckText = label(
-    luckPanel,
+local luckDisplay = createText(
+    luckBox,
     "1X LUCK",
-    UDim2.fromScale(0.9, 0.38),
-    UDim2.fromScale(0.05, 0.27),
-    gold,
-    35
+    UDim2.fromScale(0.9, 0.5),
+    UDim2.fromScale(0.05, 0.32),
+    GOLD
 )
 
-local luckDescription = label(
-    luckPanel,
-    "NORMAL LUCK",
-    UDim2.fromScale(0.9, 0.2),
-    UDim2.fromScale(0.05, 0.72),
-    Color3.fromRGB(150, 190, 255),
-    16
+-- LUCK DESCRIPTION
+local luckStatus = createText(
+    luckBox,
+    "NORMAL",
+    UDim2.fromScale(0.9, 0.15),
+    UDim2.fromScale(0.05, 0.82),
+    BLUE
 )
 
--- LUCK ADJUSTMENT
-local minus = button(
-    main,
-    "-",
-    UDim2.fromScale(0.16, 0.09),
-    UDim2.fromScale(0.25, 0.58),
-    blue
-)
-
-local plus = button(
-    main,
-    "+",
-    UDim2.fromScale(0.16, 0.09),
-    UDim2.fromScale(0.59, 0.58),
-    blue
-)
-
-local luckLevels = {1, 2, 5, 10, 25, 50}
-local currentIndex = 1
-
+-- UPDATE LUCK
 local function updateLuck()
-    luck = luckLevels[currentIndex]
-    luckText.Text = luck .. "X LUCK"
+    luck = luckLevels[luckIndex]
+    luckDisplay.Text = luck .. "X LUCK"
 
     if luck == 1 then
-        luckDescription.Text = "NORMAL LUCK"
+        luckStatus.Text = "NORMAL LUCK"
     else
-        luckDescription.Text = "BOOSTED LUCK!"
+        luckStatus.Text = "BOOSTED LUCK"
     end
 end
 
+-- MINUS
+local minus = createButton(
+    panel,
+    "-",
+    UDim2.fromScale(0.17, 0.09),
+    UDim2.fromScale(0.25, 0.54),
+    BLUE
+)
+
+-- PLUS
+local plus = createButton(
+    panel,
+    "+",
+    UDim2.fromScale(0.17, 0.09),
+    UDim2.fromScale(0.58, 0.54),
+    BLUE
+)
+
 minus.MouseButton1Click:Connect(function()
-    if not busy then
-        currentIndex = math.max(1, currentIndex - 1)
-        updateLuck()
-    end
+    if busy then return end
+
+    luckIndex = math.max(1, luckIndex - 1)
+    updateLuck()
 end)
 
 plus.MouseButton1Click:Connect(function()
-    if not busy then
-        currentIndex = math.min(#luckLevels, currentIndex + 1)
-        updateLuck()
-    end
+    if busy then return end
+
+    luckIndex = math.min(#luckLevels, luckIndex + 1)
+    updateLuck()
 end)
 
--- SHOW ODDS
-local odds = button(
-    main,
-    "SHOW ODDS",
-    UDim2.fromScale(0.4, 0.07),
-    UDim2.fromScale(0.3, 0.7),
-    Color3.fromRGB(85, 65, 145)
-)
-
-local oddsPanel = Instance.new("Frame")
-oddsPanel.Size = UDim2.fromScale(0.65, 0.3)
-oddsPanel.Position = UDim2.fromScale(0.175, 0.35)
-oddsPanel.BackgroundColor3 = darkPurple
-oddsPanel.BorderSizePixel = 4
-oddsPanel.BorderColor3 = gold
-oddsPanel.Visible = false
-oddsPanel.ZIndex = 5
-oddsPanel.Parent = main
-
-local oddsTitle = label(
-    oddsPanel,
-    "SUMMON ODDS",
-    UDim2.fromScale(0.9, 0.2),
-    UDim2.fromScale(0.05, 0.05),
-    gold,
-    22
-)
-oddsTitle.ZIndex = 6
-
-local oddsInfo = label(
-    oddsPanel,
-    "COMMON\nRARE\nSECRET\nDIVINE",
-    UDim2.fromScale(0.9, 0.55),
-    UDim2.fromScale(0.05, 0.3),
-    white,
-    18
-)
-oddsInfo.ZIndex = 6
-
-local oddsClose = button(
-    oddsPanel,
-    "CLOSE",
-    UDim2.fromScale(0.5, 0.2),
-    UDim2.fromScale(0.25, 0.75),
-    red
-)
-oddsClose.ZIndex = 6
-
-odds.MouseButton1Click:Connect(function()
-    oddsPanel.Visible = true
-end)
-
-oddsClose.MouseButton1Click:Connect(function()
-    oddsPanel.Visible = false
-end)
-
--- ACTIVATE BUTTON
-local activate = button(
-    main,
+-- ACTIVATION
+local activate = createButton(
+    panel,
     "ACTIVATE LUCK BOOSTER",
     UDim2.fromScale(0.9, 0.11),
-    UDim2.fromScale(0.05, 0.82),
-    Color3.fromRGB(175, 55, 90)
+    UDim2.fromScale(0.05, 0.68),
+    Color3.fromRGB(180, 55, 90)
 )
 
--- REVEAL PANEL
+-- REVEAL WINDOW
 local reveal = Instance.new("Frame")
 reveal.Size = UDim2.fromScale(0.75, 0.55)
-reveal.Position = UDim2.fromScale(0.125, 0.23)
-reveal.BackgroundColor3 = darkPurple
+reveal.Position = UDim2.fromScale(0.125, 0.225)
+reveal.BackgroundColor3 = DARK
 reveal.BorderSizePixel = 5
-reveal.BorderColor3 = gold
+reveal.BorderColor3 = GOLD
 reveal.Visible = false
 reveal.ZIndex = 10
-reveal.Parent = gui
+reveal.Parent = luckGui
 
-local revealTitle = label(
+local revealTitle = createText(
     reveal,
     "SUMMONING...",
-    UDim2.fromScale(0.9, 0.2),
-    UDim2.fromScale(0.05, 0.08),
-    gold,
-    28
+    UDim2.fromScale(0.9, 0.18),
+    UDim2.fromScale(0.05, 0.06),
+    GOLD
 )
 revealTitle.ZIndex = 11
 
-local characterDisplay = label(
+local character = createText(
     reveal,
-    "✦",
+    "★",
     UDim2.fromScale(0.8, 0.4),
-    UDim2.fromScale(0.1, 0.27),
-    white,
-    60
+    UDim2.fromScale(0.1, 0.25),
+    WHITE
 )
-characterDisplay.ZIndex = 11
+character.ZIndex = 11
 
-local rarityText = label(
+local rarity = createText(
     reveal,
-    "PREPARING...",
+    "PREPARING SUMMON...",
     UDim2.fromScale(0.9, 0.18),
     UDim2.fromScale(0.05, 0.72),
-    white,
-    25
+    WHITE
 )
-rarityText.ZIndex = 11
+rarity.ZIndex = 11
 
--- REWARD DEMO
+local rewardClose = createButton(
+    reveal,
+    "CONTINUE",
+    UDim2.fromScale(0.5, 0.12),
+    UDim2.fromScale(0.25, 0.87),
+    BLUE
+)
+rewardClose.ZIndex = 11
+rewardClose.Visible = false
+
+rewardClose.MouseButton1Click:Connect(function()
+    reveal.Visible = false
+end)
+
+-- DEMONSTRATION REWARD ROLL
 local function rollReward()
-    -- Demonstration probabilities only.
-    -- Not connected to Anime Pixel Legends' actual summon system.
 
     local secretChance = math.min(2 * luck, 50)
     local divineChance = math.min(0.2 * luck, 20)
@@ -352,34 +270,43 @@ local function rollReward()
     local roll = math.random() * 100
 
     if roll <= divineChance then
-        return "DIVINE", "SOUL KING",
+        return "SOUL KING", "DIVINE",
             Color3.fromRGB(255, 205, 55)
+
     elseif roll <= divineChance + secretChance then
-        return "SECRET", "FINAL MOON FANG",
+        return "FINAL MOON FANG", "SECRET",
             Color3.fromRGB(210, 100, 255)
+
     elseif roll <= 35 then
-        return "MYTHIC", "CRIMSON LIONESS",
+        return "CRIMSON LIONESS", "MYTHIC",
             Color3.fromRGB(255, 75, 95)
+
     else
-        return "RARE", "ANIME FIGHTER",
+        return "ANIME FIGHTER", "RARE",
             Color3.fromRGB(80, 175, 255)
     end
 end
 
 -- SUMMON ANIMATION
-activate.MouseButton1Click:Connect(function()
+local function activateLuck()
+
     if busy then return end
 
     busy = true
-    activate.Text = "BOOSTER ACTIVE..."
+    activate.Text = "SUMMONING..."
 
     reveal.Visible = true
+    rewardClose.Visible = false
+
     revealTitle.Text = "SUMMONING FIGHTER..."
 
-    for i = 1, 15 do
-        characterDisplay.Text = i % 2 == 0 and "✦" or "★"
-        characterDisplay.TextColor3 =
-            i % 2 == 0 and gold or Color3.fromRGB(190, 90, 255)
+    for i = 1, 18 do
+
+        character.Text = i % 2 == 0 and "★" or "✦"
+
+        character.TextColor3 =
+            i % 2 == 0 and GOLD or
+            Color3.fromRGB(200, 100, 255)
 
         revealTitle.Text = "SUMMONING" ..
             string.rep(".", (i % 3) + 1)
@@ -387,40 +314,47 @@ activate.MouseButton1Click:Connect(function()
         task.wait(0.15)
     end
 
-    local rarity, fighter, color = rollReward()
+    local fighter, tier, color = rollReward()
 
-    characterDisplay.Text = "★"
-    characterDisplay.TextColor3 = color
-
-    rarityText.Text = rarity .. "!"
-    rarityText.TextColor3 = color
+    character.Text = "★"
+    character.TextColor3 = color
 
     revealTitle.Text = fighter
+    rarity.Text = tier .. "!"
 
+    rarity.TextColor3 = color
+
+    -- RARITY FLASH
     local flash = TweenService:Create(
         reveal,
-        TweenInfo.new(0.25, Enum.EasingStyle.Sine,
-            Enum.EasingDirection.InOut, 3, true),
+        TweenInfo.new(
+            0.3,
+            Enum.EasingStyle.Sine,
+            Enum.EasingDirection.InOut,
+            4,
+            true
+        ),
         {BackgroundColor3 = color}
     )
 
     flash:Play()
     flash.Completed:Wait()
 
-    task.wait(2)
-
-    reveal.Visible = false
+    rewardClose.Visible = true
     activate.Text = "ACTIVATE LUCK BOOSTER"
+
     busy = false
-end)
+end
+
+activate.MouseButton1Click:Connect(activateLuck)
 
 -- OPEN ANIMATION
-main.Size = UDim2.fromScale(0, 0)
+panel.Size = UDim2.fromScale(0, 0)
 
 TweenService:Create(
-    main,
+    panel,
     TweenInfo.new(0.7, Enum.EasingStyle.Back),
     {Size = UDim2.fromScale(0.78, 0.72)}
 ):Play()
 
-print("PIXEL LEGENDS LUCK BOOSTER READY")
+print("ANIME PIXEL LEGENDS LUCK BOOSTER READY")
