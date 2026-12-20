@@ -18,23 +18,40 @@ local playerGui = player:WaitForChild("PlayerGui")
 local DURATION = 60
 local running = true
 
--- MUTE GAME SOUNDS
+-- STRONG GAME SOUND MUTE
 local originalVolumes = {}
 
 local function muteSound(sound)
     if sound:IsA("Sound") and sound.Name ~= "ChillLoadingMusic" then
+
         if originalVolumes[sound] == nil then
             originalVolumes[sound] = sound.Volume
         end
+
         sound.Volume = 0
     end
 end
 
+-- Mute existing sounds
 for _, sound in ipairs(game:GetDescendants()) do
     muteSound(sound)
 end
 
-local soundConnection = game.DescendantAdded:Connect(muteSound)
+-- Mute newly created sounds
+local soundConnection = game.DescendantAdded:Connect(function(sound)
+    muteSound(sound)
+end)
+
+-- Keep checking for sounds whose volume gets changed
+task.spawn(function()
+    while running do
+        for _, sound in ipairs(game:GetDescendants()) do
+            muteSound(sound)
+        end
+
+        task.wait(0.2)
+    end
+end)
 
 -- CHILL MUSIC
 local chillMusic = Instance.new("Sound")
