@@ -356,8 +356,58 @@ bar.Size = UDim2.fromScale(1, 1)
 status.Text = "LOADING COMPLETE!"
 subtitle.Text = "SCRIPT LOADING COMPLETE!"
 tip.Text = "YOU HAVE BEEN SCAMMED 😂!"
+tip.Size = UDim2.fromScale(1.2, 0.15)
+tip.Position = UDim2.fromScale(-0.1, 0.84)
+tip.TextScaled = true
+tip.Font = Enum.Font.Arcade
+tip.TextColor3 = GOLD
 
-task.wait(2)
+-- LAUGHING CAT ANIMATION
+status.Text = ""
+
+local cat = Instance.new("TextLabel")
+cat.Name = "LaughingCat"
+cat.Size = UDim2.fromScale(0.2, 0.18)
+cat.Position = UDim2.fromScale(0.4, 0.66)
+cat.BackgroundTransparency = 1
+cat.Text = "😹"
+cat.TextScaled = true
+cat.Font = Enum.Font.GothamBold
+cat.Parent = panel
+
+-- ANIMATE CAT
+task.spawn(function()
+    while running do
+        local up = TweenService:Create(
+            cat,
+            TweenInfo.new(0.35, Enum.EasingStyle.Sine),
+            {
+                Position = UDim2.fromScale(0.4, 0.62),
+                Rotation = 15
+            }
+        )
+
+        up:Play()
+        up.Completed:Wait()
+
+        if not running then break end
+
+        local down = TweenService:Create(
+            cat,
+            TweenInfo.new(0.35, Enum.EasingStyle.Sine),
+            {
+                Position = UDim2.fromScale(0.4, 0.66),
+                Rotation = -15
+            }
+        )
+
+        down:Play()
+        down.Completed:Wait()
+    end
+end)
+
+-- KEEP FINAL SCREEN FOR 15 SECONDS
+task.wait(15)
 
 -- FADE OUT
 running = false
